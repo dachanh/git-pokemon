@@ -195,6 +195,16 @@ Sprites have to be embedded as base64 rather than linked, because GitHub proxies
 image in a README and blocks whatever that image tries to fetch. A linked sprite renders
 as an empty box.
 
+## A note on the name
+
+The repository is `git-pokemon`; the action calls itself **Contribution Companion**.
+That is the name a GitHub Marketplace listing would carry, and it deliberately does not
+borrow a trademark it has no claim to. `uses:` takes the repository path either way:
+
+```yaml
+- uses: dachanh/git-pokemon@v1
+```
+
 ## Notice
 
 **This repository contains no Pokémon artwork.** Sprites are fetched at run time from the
