@@ -18,6 +18,14 @@ inputs:
     description: Path to a JSON file of your own stages, used instead of a built-in line.
     required: false
     default: ""
+  ascend:
+    description: Append a Mega, Primal or Gigantamax form as a final stage. "true", or a word such as "mega y".
+    required: false
+    default: ""
+  animate:
+    description: Animate the evolution. Set to "false" for a still plate.
+    required: false
+    default: "true"
   thresholds:
     description: Contributions needed per stage, e.g. "0 1500 4000". Empty means the default curve.
     required: false
@@ -60,7 +68,7 @@ outputs:
     description: The evolution line that was used.
     value: ${{ steps.draw.outputs.species }}
   form:
-    description: The form reached, e.g. Metang.
+    description: The form reached, e.g. Charmeleon.
     value: ${{ steps.draw.outputs.form }}
   stage:
     description: Which stage, counting from 1.
@@ -91,6 +99,8 @@ runs:
         INPUT_SPECIES: ${{ inputs.species }}
         INPUT_SPECIES_FILE: ${{ inputs.species-file }}
         INPUT_THRESHOLDS: ${{ inputs.thresholds }}
+        INPUT_ASCEND: ${{ inputs.ascend }}
+        INPUT_ANIMATE: ${{ inputs.animate }}
         INPUT_THEME: ${{ inputs.theme }}
         INPUT_OUT: ${{ inputs.out }}
         INPUT_NAME: ${{ inputs.name }}
@@ -112,6 +122,8 @@ runs:
         )
         [ -n "$INPUT_SPECIES_FILE" ] && args+=(--species-file "$INPUT_SPECIES_FILE")
         [ -n "$INPUT_THRESHOLDS" ]   && args+=(--thresholds "$INPUT_THRESHOLDS")
+        [ -n "$INPUT_ASCEND" ]       && args+=(--ascend "$INPUT_ASCEND")
+        [ "$INPUT_ANIMATE" = "false" ] && args+=(--no-animate)
         [ -n "$INPUT_SEED" ]         && args+=(--seed "$INPUT_SEED")
         [ -n "$INPUT_SPRITE_TEMPLATE" ] && args+=(--sprite-template "$INPUT_SPRITE_TEMPLATE")
         python3 "$GITHUB_ACTION_PATH/src/gitpokemon/cli.py" "${args[@]}"

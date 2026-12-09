@@ -16,8 +16,9 @@ from . import __version__, calendar, render, shiny, species, sprites
 
 def build(args) -> dict:
     stats = calendar.fetch(args.user)
-    name, stages = species.load(args.species, args.user, args.species_file)
-    marks = species.thresholds(stages, args.thresholds)
+    line = species.load(args.species, args.user, args.species_file, args.ascend)
+    stages, name = line["stages"], line["key"]
+    marks = species.thresholds(stages, args.thresholds, line["top"])
     stage = species.stage_for(stats["total"], marks)
 
     seed = args.seed or args.user
@@ -30,7 +31,8 @@ def build(args) -> dict:
     written = []
     for suffix, theme in render.themes_for(args.theme):
         svg = render.plate(theme, stages, pngs, stage, marks, stats["total"],
-                           sparkle, stats["streak"])
+                           sparkle, stats["streak"], line["label"],
+                           animate=not args.no_animate)
         path = out / f"{args.name}-{suffix}.svg"
         path.write_text(svg, encoding="utf-8")
         written.append(str(path))
@@ -39,6 +41,7 @@ def build(args) -> dict:
             "form": stages[stage]["name"], "shiny": sparkle,
             "contributions": stats["total"], "streak": stats["streak"],
             "next": None if stage + 1 >= len(stages) else marks[stage + 1],
+            "label": line["label"],
             "files": written}
 
 
@@ -51,6 +54,11 @@ def main(argv=None) -> int:
                    help="a built-in line, or 'auto' to derive one from the username")
     p.add_argument("--species-file", default=None,
                    help="JSON file with your own stages, instead of a built-in line")
+    p.add_argument("--ascend", nargs="?", const="auto", default="",
+                   help="append a Mega, Primal or Gigantamax form as a final stage; "
+                        "pass a word such as 'mega y' to choose between them")
+    p.add_argument("--no-animate", action="store_true",
+                   help="draw a still plate instead of animating the evolution")
     p.add_argument("--thresholds", default="",
                    help="contributions per stage, e.g. '0 1500 4000'")
     p.add_argument("--theme", default="auto",
@@ -90,7 +98,7 @@ def main(argv=None) -> int:
     path = os.environ.get("GITHUB_OUTPUT")
     if args.github_output and path:
         with open(path, "a", encoding="utf-8") as fh:
-            for k in ("species", "form", "stage", "stages", "shiny", "contributions"):
+            for k in ("species", "form", "stage", "stages", "shiny", "contributions", "label"):
                 fh.write(f"{k}={str(result[k]).lower() if isinstance(result[k], bool) else result[k]}\n")
     return 0
 

@@ -74,6 +74,11 @@ line. A three-stage line defaults to `0 / 1300 / 4000`; a four-stage line to
 hash of your login, so you always get the same one and it is probably not your
 neighbour's. Name a line instead if you have a favourite.
 
+**It evolves on camera.** The plate is not a still: it cross-fades through every form
+you have already earned, with a flash between each, and holds on the one you are now.
+A creature at stage one has nothing to show yet, so it stands still. Pass
+`animate: "false"` if you would rather it always did.
+
 **Shiny is rare, deterministic and permanent.** Every ten contributions buys one roll
 at 1/8192, exactly as the games do it, seeded from your username. The answer cannot
 change between runs, so a shiny can be found but never refreshed away. At 3,700
@@ -86,6 +91,8 @@ contributions the odds of having found one are about 4.4%.
 | `user` | the repository owner | whose calendar to read |
 | `species` | `auto` | a built-in line, or `auto` to derive one from the username |
 | `species-file` | — | JSON file of your own stages, instead of a built-in line |
+| `ascend` | — | append a Mega, Primal or Gigantamax form; `true`, or a word like `"mega y"` |
+| `animate` | `true` | animate the evolution; `false` draws a still plate |
 | `thresholds` | — | contributions per stage, e.g. `"0 1500 4000"` |
 | `theme` | `auto` | `auto` writes a light file and a dark one; or `paper`, `dark`, `moss`, `slate` |
 | `out` | `dist` | directory to write into |
@@ -98,17 +105,48 @@ contributions the odds of having found one are about 4.4%.
 
 ## Outputs
 
-`species`, `form`, `stage`, `stages`, `shiny`, `contributions` — so you can do things
-like `echo "Today you are a ${{ steps.draw.outputs.form }}."`
+`species`, `form`, `stage`, `stages`, `shiny`, `contributions`, `label` — so you can do
+things like `echo "Today you are a ${{ steps.draw.outputs.form }}."`
 
-## Built-in lines
+## What you can be
 
-`bulbasaur` · `charmander` · `squirtle` · `abra` · `machop` · `magnemite` · `gastly` ·
-`magikarp` · `dratini` · `pichu` · `larvitar` · `ralts` · `trapinch` · `bagon` ·
-`beldum` · `gible`
+**59 evolution lines** — every starter from all nine generations, the
+pseudo-legendaries, and the classics:
 
-Sixteen lines, mostly three stages, `magikarp` two. Adding one is three lines of data
-in [`src/gitpokemon/species.py`](src/gitpokemon/species.py) — pull requests welcome.
+```
+  abra · aron · bagon · beldum · bulbasaur · caterpie · charmander
+  chespin · chikorita · chimchar · cyndaquil · deino · dratini · dreepy
+  duskull · fennekin · frigibax · froakie · fuecoco · gastly · geodude
+  gible · goomy · grookey · jangmo-o · larvesta · larvitar · litten
+  litwick · machop · magikarp · magnemite · mudkip · oshawott · pichu
+  pidgey · piplup · popplio · quaxly · riolu · roggenrola · rowlet
+  sandile · scorbunny · shinx · snivy · sobble · sprigatito · squirtle
+  starly · swinub · tepig · torchic · totodile · trapinch · treecko
+  turtwig · tympole · weedle
+```
+
+**54 legends and mythicals.** These do not evolve, so they do not get a
+line — they get an *awakening*. Ask for one and you are a **Ditto** until you have
+earned it: 6,000 contributions for a legendary, 9,000 for a mythical.
+
+```yaml
+with:
+  species: rayquaza     # or mewtwo, mew, arceus, lugia, giratina, zacian, ...
+```
+
+**33 lines have a form beyond their final stage** — Mega, Primal and
+Gigantamax. `ascend` bolts one on as a fourth stage, and pushes the top out to
+6,000:
+
+```yaml
+with:
+  species: charmander
+  ascend: "mega y"      # or just true, to take the first form going
+```
+
+The tables are generated from PokeAPI by
+[`tools/refresh_species.py`](tools/refresh_species.py), so dex numbers and typings are
+not anybody's recollection. Adding a line is one name in that file's `LINES` list.
 
 ## Creatures of your own
 
