@@ -1,0 +1,5 @@
+[
+  { "id": "seedling", "name": "Seedling", "types": "PLANT" },
+  { "id": "sapling",  "name": "Sapling",  "types": "PLANT / WOOD" },
+  { "id": "elder",    "name": "Elder",    "types": "WOOD" }
+]

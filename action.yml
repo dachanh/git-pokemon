@@ -1,0 +1,117 @@
+name: git-pokemon
+description: A creature that evolves with your GitHub contributions, drawn as an SVG for your profile README.
+author: dachanh
+branding:
+  icon: zap
+  color: blue
+
+inputs:
+  user:
+    description: GitHub login whose contribution calendar is read.
+    required: false
+    default: ${{ github.repository_owner }}
+  species:
+    description: A built-in evolution line, or "auto" to derive one from the username.
+    required: false
+    default: auto
+  species-file:
+    description: Path to a JSON file of your own stages, used instead of a built-in line.
+    required: false
+    default: ""
+  thresholds:
+    description: Contributions needed per stage, e.g. "0 1500 4000". Empty means the default curve.
+    required: false
+    default: ""
+  theme:
+    description: auto (writes a light file and a dark one), or paper, dark, moss, slate.
+    required: false
+    default: auto
+  out:
+    description: Directory to write the SVG into.
+    required: false
+    default: dist
+  name:
+    description: Base filename, before the theme suffix.
+    required: false
+    default: pokemon
+  odds:
+    description: Shiny odds, one in N per roll.
+    required: false
+    default: "8192"
+  roll-every:
+    description: Contributions per shiny roll.
+    required: false
+    default: "10"
+  seed:
+    description: Shiny seed. Defaults to the username.
+    required: false
+    default: ""
+  sprite-template:
+    description: URL template for sprites, with {id} and {shiny} placeholders.
+    required: false
+    default: ""
+  python-version:
+    description: Python to run on.
+    required: false
+    default: "3.12"
+
+outputs:
+  species:
+    description: The evolution line that was used.
+    value: ${{ steps.draw.outputs.species }}
+  form:
+    description: The form reached, e.g. Metang.
+    value: ${{ steps.draw.outputs.form }}
+  stage:
+    description: Which stage, counting from 1.
+    value: ${{ steps.draw.outputs.stage }}
+  stages:
+    description: How many stages the line has.
+    value: ${{ steps.draw.outputs.stages }}
+  shiny:
+    description: true when the shiny roll has been met.
+    value: ${{ steps.draw.outputs.shiny }}
+  contributions:
+    description: Contributions in the rolling year.
+    value: ${{ steps.draw.outputs.contributions }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - id: draw
+      shell: bash
+      # Inputs travel as environment variables rather than being interpolated
+      # into the script, so a username can never become a command.
+      env:
+        INPUT_USER: ${{ inputs.user }}
+        INPUT_SPECIES: ${{ inputs.species }}
+        INPUT_SPECIES_FILE: ${{ inputs.species-file }}
+        INPUT_THRESHOLDS: ${{ inputs.thresholds }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_OUT: ${{ inputs.out }}
+        INPUT_NAME: ${{ inputs.name }}
+        INPUT_ODDS: ${{ inputs.odds }}
+        INPUT_ROLL_EVERY: ${{ inputs.roll-every }}
+        INPUT_SEED: ${{ inputs.seed }}
+        INPUT_SPRITE_TEMPLATE: ${{ inputs.sprite-template }}
+      run: |
+        set -euo pipefail
+        args=(
+          --user "$INPUT_USER"
+          --species "$INPUT_SPECIES"
+          --theme "$INPUT_THEME"
+          --out "$INPUT_OUT"
+          --name "$INPUT_NAME"
+          --odds "$INPUT_ODDS"
+          --roll-every "$INPUT_ROLL_EVERY"
+          --github-output
+        )
+        [ -n "$INPUT_SPECIES_FILE" ] && args+=(--species-file "$INPUT_SPECIES_FILE")
+        [ -n "$INPUT_THRESHOLDS" ]   && args+=(--thresholds "$INPUT_THRESHOLDS")
+        [ -n "$INPUT_SEED" ]         && args+=(--seed "$INPUT_SEED")
+        [ -n "$INPUT_SPRITE_TEMPLATE" ] && args+=(--sprite-template "$INPUT_SPRITE_TEMPLATE")
+        python3 "$GITHUB_ACTION_PATH/src/gitpokemon/cli.py" "${args[@]}"
